@@ -127,9 +127,17 @@ npm run start
 
 ## AI Assistance Disclosure
 
-AI tools were used during development for implementation guidance, debugging, validation review, and documentation. Suggestions were reviewed and tested against the running application.
+**AI tools used:** OpenAI and Claude (Anthropic).
 
-Refer to the backend repository's README for the assessment's AI-assisted development notes and the documented issue and fix.
+Both AI tools were used for frontend and full-stack development assistance, including React and Next.js implementation guidance, debugging, authentication flow review, input-validation guidance, and documentation.
+
+Suggestions were reviewed and tested before being incorporated into the application.
+
+### Example of an AI-Assisted Issue and Fix
+
+During frontend development, initializing a date field with `new Date()` caused a React hydration mismatch. The field was changed to initialize with an empty value and receive its date after the component mounted.
+
+This ensured that the initial server-rendered output matched the browser's initial render and resolved the hydration issue.
 
 ## Notes
 
