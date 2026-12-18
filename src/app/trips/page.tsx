@@ -63,6 +63,7 @@ const TripsPage = () => {
 
     const [actionError, setActionError] = useState("");
     const [actionLoading, setActionLoading] = useState(false);
+    const [checkingAuth, setCheckingAuth] = useState(true);
 
     useEffect(() => {
         setFormData((prev) => ({
@@ -76,51 +77,54 @@ const TripsPage = () => {
         const storedUser = sessionStorage.getItem("user");
 
         if (!token || !storedUser) {
-        router.replace("/");
-        return;
-        }
-
-        try {
-        const parsedUser = JSON.parse(storedUser) as User;
-
-        if (!["admin", "viewer"].includes(parsedUser.role)) {
-            sessionStorage.clear();
             router.replace("/");
             return;
         }
 
-        setUser(parsedUser);
+        try {
+            const parsedUser = JSON.parse(storedUser) as User;
+
+            if (!["admin", "viewer"].includes(parsedUser.role)) {
+                sessionStorage.clear();
+                router.replace("/");
+                return;
+            }
+
+            setUser(parsedUser);
         } catch {
-        sessionStorage.clear();
-        router.replace("/");
-        return;
+            sessionStorage.clear();
+            router.replace("/");
+            return;
         }
 
         const fetchTrips = async () => {
-        setLoading(true);
-        setError("");
+            setLoading(true);
+            setError("");
 
-        try {
-            const response = await api.get("/trips", {
-            params: status === "all" ? {} : { status },
-            });
+            try {
+                const response = await api.get("/trips", {
+                params: status === "all" ? {} : { status },
+                });
 
-            setTrips(response.data.data);
-        } catch (err) {
-            if (axios.isAxiosError(err) && err.response?.status === 401) {
-            sessionStorage.clear();
-            router.replace("/");
-            return;
+                setTrips(response.data.data);
+                setCheckingAuth(false);
+            } catch (err) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                sessionStorage.clear();
+                router.replace("/");
+                return;
+                }
+
+                setError(
+                    axios.isAxiosError(err)
+                        ? err.response?.data?.message || "Failed to load trips."
+                        : "Something went wrong."
+                );
+                // Show the page with its error message for other API errors.
+                setCheckingAuth(false);
+            } finally {
+                setLoading(false);
             }
-
-            setError(
-            axios.isAxiosError(err)
-                ? err.response?.data?.message || "Failed to load trips."
-                : "Something went wrong."
-            );
-        } finally {
-            setLoading(false);
-        }
         };
 
         void fetchTrips();
@@ -166,6 +170,16 @@ const TripsPage = () => {
                 setActionLoading(false);
             }
     };
+
+    if (checkingAuth) {
+        return (
+            <main className="flex min-h-screen items-center justify-center bg-gray-100">
+                <p className="text-gray-600">
+                    Checking authentication...
+                </p>
+            </main>
+        );
+    }
 
     const handleStatusChange = async (
         tripId: string,
