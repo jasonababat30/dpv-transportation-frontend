@@ -9,8 +9,8 @@ import axios from "axios";
 const LoginPage = () => {
   const router = useRouter();
 
-  const [email, setEmail] = useState("admin@example.com");
-  const [password, setPassword] = useState("Admin123!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -74,6 +74,7 @@ const LoginPage = () => {
             type="email"
             required
             value={email}
+            placeholder="example@mail.com"
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border border-gray-300 p-3 text-gray-900"
           />
@@ -88,6 +89,7 @@ const LoginPage = () => {
             type="password"
             required
             value={password}
+            placeholder="password"
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-md border border-gray-300 p-3 text-gray-900"
           />
